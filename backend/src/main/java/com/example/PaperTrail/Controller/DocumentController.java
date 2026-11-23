@@ -1,5 +1,6 @@
 package com.example.PaperTrail.Controller;
 
+import com.example.PaperTrail.DTO.Response.DocumentResponse;
 import com.example.PaperTrail.Model.Document;
 import com.example.PaperTrail.Model.User;
 import com.example.PaperTrail.Service.DocumentService;
@@ -18,17 +19,17 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/documents")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = {"http://localhost:5173", "http://localhost"})
 public class DocumentController {
     private final DocumentService documentService;
 
-    @PostMapping(value ="/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<Document> uploadFile(
+    @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<DocumentResponse> uploadFile(
             @RequestParam("file") MultipartFile file,
             @RequestParam(value = "relativePath", required = false) String relativePath,
             @AuthenticationPrincipal User currentUser) throws IOException {
         Document savedDoc = documentService.uploadDocument(file, currentUser, relativePath);
-        return new ResponseEntity<>(savedDoc, HttpStatus.CREATED);
+        return new ResponseEntity<>(DocumentResponse.from(savedDoc), HttpStatus.CREATED);
     }
 
     @GetMapping("/download/{id}")
@@ -63,8 +64,8 @@ public class DocumentController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Document>> listMyDocuments(@AuthenticationPrincipal User currentUser) {
-        List<Document> documents = documentService.getUserDocuments(currentUser.getId());
+    public ResponseEntity<List<DocumentResponse>> listMyDocuments(@AuthenticationPrincipal User currentUser) {
+        List<DocumentResponse> documents = documentService.getUserDocuments(currentUser.getId());
         return ResponseEntity.ok(documents);
     }
 }

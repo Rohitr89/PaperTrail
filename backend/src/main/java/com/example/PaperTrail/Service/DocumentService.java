@@ -1,10 +1,13 @@
 package com.example.PaperTrail.Service;
 
+import com.example.PaperTrail.DTO.Response.DocumentResponse;
 import com.example.PaperTrail.Model.Document;
 import com.example.PaperTrail.Model.User;
 import com.example.PaperTrail.Repository.DocumentRepository;
 import com.example.PaperTrail.Repository.DocumentShareRepository;
 import com.example.PaperTrail.Security.DocumentAuthGuard;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.access.AccessDeniedException;
 import lombok.RequiredArgsConstructor;
@@ -47,6 +50,7 @@ public class DocumentService {
     );
 
     @Transactional
+    @CacheEvict(value = "document_CACHE", key = "#currentUser.id")
     public Document uploadDocument(MultipartFile file, User currentUser, String relativePath) throws IOException {
         if(!ALLOWED_CONTENT_TYPES.contains(file.getContentType())){
             throw new IllegalArgumentException("File type not allowed. Only professional documents and images are permitted ");
@@ -108,6 +112,7 @@ public class DocumentService {
     }
 
     @Transactional
+    @CacheEvict(cacheNames = "document_CACHE", key = "#currentUser.id")
     public void deleteDocument(String documentId, User currentUser) throws IOException{
         Document document = findById(documentId);
         if(!document.getOwner().getId().equals(currentUser.getId())){
@@ -126,8 +131,12 @@ public class DocumentService {
     }
 
     @Transactional(readOnly = true)
-    public List<Document> getUserDocuments(String userId){
-        return documentRepository.findByOwnerId(userId);
+    @Cacheable(cacheNames = "document_CACHE", key = "#userId")
+    public List<DocumentResponse> getUserDocuments(String userId) {
+        return documentRepository.findByOwnerId(userId)
+                .stream()
+                .map(DocumentResponse::from)
+                .toList();
     }
 
     /**

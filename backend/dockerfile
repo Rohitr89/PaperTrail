@@ -1,4 +1,12 @@
+FROM maven:3.9-eclipse-temurin-21 As build
+WORKDIR /app
+COPY pom.xml .
+RUN mvn dependency:go-offline
+COPY src ./src
+RUN mvn package -DskipTests #build jar file
+
 FROM eclipse-temurin:21-jre
-RUN mkdir /app/vault_storage
-COPY target/PaperTrail-0.0.1-SNAPSHOT.jar ./app.jar
-ENTRYPOINT ["java", "-jar", "./app.jar"]
+RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
+WORKDIR /roomB
+COPY --from=build /app/target/*.jar app.jar
+ENTRYPOINT ["java", "-jar", "app.jar"]
