@@ -19,7 +19,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
-@CrossOrigin(origins = {"http://localhost:5173", "http://localhost"})
+//@CrossOrigin(origins = {"http://localhost:5173", "http://localhost"})
 public class AuthController {
     private final UserRepository userRepository;
     private final JwtUtils jwtUtils;
