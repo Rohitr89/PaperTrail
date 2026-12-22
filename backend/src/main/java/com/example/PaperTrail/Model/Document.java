@@ -23,8 +23,9 @@ public class Document {
     @JoinColumn(nullable = false, name = "owner_id")
     private User owner;
 
-    @Column(name ="original_fileName", nullable = false)
+    @Column(name = "original_file_name", nullable = false)
     private String originalFileName;
+
 
     @Column(nullable = false, name = "storage_alias", unique = true)
     private String storageAlias;
@@ -32,7 +33,7 @@ public class Document {
     @Column(nullable = false, name = "encryption_iv")
     private String encryptionIv;
 
-    @Column(name="file-size", nullable = false)
+    @Column(name="file_size", nullable = false)
     private Long fileSize;
 
     @CreationTimestamp
